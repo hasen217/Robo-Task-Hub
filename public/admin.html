@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - Robo Task Hub</title>
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">Menu</button>
+<aside class="sidebar">
+  <div class="brand"><div class="logo">🤖</div><h2>Robo Hub</h2></div>
+  <a class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</a>
+  <a class="nav-item" data-view="tasks" onclick="switchView('tasks')">Tasks</a>
+  <a class="nav-item" data-view="creators" onclick="switchView('creators')">Creators</a>
+  <a class="nav-item" data-view="steps" onclick="switchView('steps')">Steps</a>
+  <div class="spacer"></div>
+  <a class="nav-item logout" onclick="logout()">Logout</a>
+</aside>
+<main class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="themeToggle" onclick="toggleTheme()">Toggle Theme</button>
+      <select id="taskWiseSelect" aria-label="Select task for SOP PDF" style="width:auto;min-width:190px;max-width:230px;padding:8px 10px">
+        <option value="">-- Task-wise SOP --</option>
+      </select>
+      <button class="btn btn-ghost" id="pdfBtn" onclick="downloadTaskPdf(null, this)">Download Task SOP</button>
+      <button class="btn btn-primary" id="allSopBtn" onclick="downloadAllTasksSop(false)">Download All Tasks SOP</button>
+      <div class="user"><div class="avatar" id="userAvatar">A</div><span id="userName">Admin</span></div>
+    </div>
+  </div>
+  <section id="view-dashboard">
+    <div class="grid-4">
+      <div class="card stat-card"><div class="icon" style="background:#1e3a8a">📋</div><div class="label">Total Tasks</div><div class="value" id="statTasks">0</div></div>
+      <div class="card stat-card"><div class="icon" style="background:#064e3b">👤</div><div class="label">Creators</div><div class="value" id="statCreators">0</div></div>
+      <div class="card stat-card"><div class="icon" style="background:#4c1d95">🧭</div><div class="label">Steps</div><div class="value" id="statSteps">0</div></div>
+      <div class="card stat-card"><div class="icon" style="background:#78350f">✅</div><div class="label">Published</div><div class="value" id="statPublished">0</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="card"><h3>Tasks by Category</h3><div class="chart-wrap"><canvas id="chartCat"></canvas></div></div>
+      <div class="card"><h3>Tasks by Priority</h3><div class="chart-wrap"><canvas id="chartPrio"></canvas></div></div>
+    </div>
+    <div class="card">
+      <h3>Recent Tasks</h3>
+      <table>
+        <thead><tr><th>Title</th><th>Creator</th><th>Status</th><th>Priority</th><th>Created</th><th>SOP</th></tr></thead>
+        <tbody id="recentTbody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="view-tasks" style="display:none">
+    <div class="toolbar">
+      <input id="taskSearch" placeholder="Search tasks..." oninput="loadTasks()">
+      <select id="filterStatus" onchange="loadTasks()"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
+      <select id="filterPriority" onchange="loadTasks()"><option value="">All priorities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select>
+      <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" id="downloadSelectedSopBtn" onclick="downloadSelectedTasksSop(this)">Download Selected SOP</button>
+        <button class="btn btn-ghost" onclick="downloadAllTasksSop(true)">Download Filtered SOP</button>
+        <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:36px"><input type="checkbox" id="selectAllTasks" aria-label="Select all tasks" onchange="toggleSelectAllTasks(this)"></th><th>Title</th><th>Creator</th><th>Category</th><th>Priority</th><th>Status</th><th>Steps</th><th>Actions</th></tr></thead>
+        <tbody id="tasksTbody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="view-creators" style="display:none">
+    <div class="toolbar"><button class="btn btn-primary" style="margin-left:auto" onclick="openCreatorModal()">+ New Creator</button></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Tasks</th><th>Actions</th></tr></thead>
+        <tbody id="creatorsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="view-steps" style="display:none">
+    <div class="toolbar">
+      <select id="stepTaskSelect" onchange="loadSteps()"></select>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="openStepModal()">+ Add Step</button>
+    </div>
+    <div class="card" id="stepsContainer"></div>
+  </section>
+</main>
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <h2 id="taskModalTitle">New Task</h2>
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+      <div class="form-group"><label>Title *</label><input id="tTitle" required></div>
+      <div class="form-group"><label>Description</label><textarea id="tDesc"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Creator *</label><select id="tCreator" required></select></div>
+        <div class="form-group"><label>Category</label><select id="tCategory"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Priority</label><select id="tPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></div>
+        <div class="form-group"><label>Status</label><select id="tStatus"><option value="draft" selected>Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Difficulty</label><select id="tDifficulty"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+        <div class="form-group"><label>Minutes</label><input type="number" id="tMinutes" min="0" value="0"></div>
+      </div>
+      <div class="form-group"><label>Tags</label><input id="tTags" placeholder="ai, robotics"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal('taskModal')">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-overlay" id="creatorModal">
+  <div class="modal">
+    <h2 id="creatorModalTitle">New Creator</h2>
+    <form id="creatorForm">
+      <input type="hidden" id="cId">
+      <div class="form-group"><label>Name *</label><input id="cName" required></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cEmail"></div>
+      <div class="form-group"><label>Bio</label><textarea id="cBio"></textarea></div>
+      <div class="form-group"><label>Status</label><select id="cStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal('creatorModal')">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-overlay" id="stepModal">
+  <div class="modal">
+    <h2 id="stepModalTitle">New Step</h2>
+    <form id="stepForm">
+      <input type="hidden" id="sId">
+      <div class="form-group"><label>Task *</label><select id="sTask" required></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Step #</label><input type="number" id="sNum" min="1" placeholder="Auto"></div>
+        <div class="form-group"><label>Minutes</label><input type="number" id="sMin" min="0" value="0"></div>
+      </div>
+      <div class="form-group"><label>Title *</label><input id="sTitle" required></div>
+      <div class="form-group"><label>Instruction *</label><textarea id="sInstruction" required></textarea></div>
+      <div class="form-group"><label>Image (optional)</label><input type="file" id="sImage" accept=".jpg,.jpeg,.png,.webp"><div id="imagePreview" style="margin-top:8px;"></div></div>
+      <div class="form-group"><label>Image Caption</label><input id="sImageCaption" placeholder="Optional caption"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal('stepModal')">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast-container" id="toasts"></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

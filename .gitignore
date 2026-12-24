@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+.dist/
+
+# Uploaded user images (keep folder, ignore files)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Local backups & scratch files
+_backup/
+*.bak
+test.js
+test2.txt
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

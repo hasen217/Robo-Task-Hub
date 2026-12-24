@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - Robo Task Hub</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="logo">🤖</div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to Robo Task Hub Admin</p>
+    <div class="error" id="error"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" required placeholder="admin@robo.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" required placeholder="Password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Sign In</button>
+    </form>
+    <div class="footer">Default: <b>admin@robo.com</b> / <b>Admin@123</b></div>
+  </div>
+</div>
+<script>
+const form = document.getElementById('loginForm');
+const errEl = document.getElementById('error');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  errEl.classList.remove('show');
+  try {
+    const res = await fetch('/api/auth/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    localStorage.setItem('rth_token', data.token);
+    localStorage.setItem('rth_user', JSON.stringify(data.user));
+    location.href = '/admin.html';
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.add('show');
+  }
+});
+</script>
+</body>
+</html>

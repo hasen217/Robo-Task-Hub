@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robo Task Hub</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-page" style="flex-direction:column;gap:30px">
+  <div style="text-align:center;max-width:620px">
+    <div style="font-size:64px;margin-bottom:16px">🤖</div>
+    <h1 style="font-size:38px;margin-bottom:12px">Robo Task Hub</h1>
+    <p style="color:var(--muted);font-size:16px;line-height:1.6;margin-bottom:30px">
+      The advanced platform to organize tasks, manage creators, and build
+      step-by-step knowledge workflows for your robotics team.
+    </p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a href="/login.html" class="btn btn-primary">Enter Admin Panel &rarr;</a>
+      <a href="/api/health" class="btn btn-ghost">API Health</a>
+    </div>
+  </div>
+  <div class="grid-4" style="max-width:900px;width:100%">
+    <div class="card stat-card"><div class="label">Tasks</div><div class="value" id="s1">&mdash;</div></div>
+    <div class="card stat-card"><div class="label">Creators</div><div class="value" id="s2">&mdash;</div></div>
+    <div class="card stat-card"><div class="label">Steps</div><div class="value" id="s3">&mdash;</div></div>
+    <div class="card stat-card"><div class="label">Published</div><div class="value" id="s4">&mdash;</div></div>
+  </div>
+</div>
+<script>
+fetch('/api/dashboard/stats').then(r=>r.json()).then(d=>{
+  document.getElementById('s1').textContent = d.total_tasks;
+  document.getElementById('s2').textContent = d.total_creators;
+  document.getElementById('s3').textContent = d.total_steps;
+  document.getElementById('s4').textContent = d.published;
+}).catch(()=>{});
+</script>
+</body>
+</html>
