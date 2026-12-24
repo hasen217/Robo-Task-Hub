@@ -2,6 +2,8 @@
 
 Modern Task Management, Step-by-Step Knowledge Workflows, and SOP Automation Dashboard.
 
+**[Live Demo (GitHub Pages)](https://hasen217.github.io/Robo-Task-Hub/)** — Demo login: `admin@robo.com` / `Admin@123`
+
 ## Tech Stack
 - **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS, Framer Motion, `@dnd-kit`, Sonner, Zod
 - **Backend**: Node.js, Express, MySQL (`mysql2`), JWT Auth, Multer image uploads, PDFKit SOP exports
